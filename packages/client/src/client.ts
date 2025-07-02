@@ -46,6 +46,16 @@ interface BigCommerceResponse<T> {
 
 type GraphQLErrorPolicy = 'none' | 'all' | 'auth' | 'ignore';
 
+const getToken = () => {
+  const token = process.env.BIGCOMMERCE_STOREFRONT_TOKEN;
+
+  if (!token) {
+    throw new Error('Missing storefront token');
+  }
+
+  return token;
+};
+
 class Client<FetcherRequestInit extends RequestInit = RequestInit> {
   private backendUserAgent: string;
   private readonly defaultChannelId: string;
@@ -134,7 +144,7 @@ class Client<FetcherRequestInit extends RequestInit = RequestInit> {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.config.storefrontToken}`,
+        Authorization: `Bearer ${getToken()}`,
         'User-Agent': this.backendUserAgent,
         ...(customerAccessToken && { 'X-Bc-Customer-Access-Token': customerAccessToken }),
         ...(validateCustomerAccessToken && {
